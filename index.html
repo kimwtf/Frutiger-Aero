@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Frutiger Aero</title>
+  <style>
+    @font-face {
+      font-family: 'JoseonGulim';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/ChosunGu.woff') format('woff');
+      font-weight: normal;
+      font-display: swap;
+    }
+
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: url("bg.png") center center / cover no-repeat fixed;
+      background-color: #000;
+      font-family: 'JoseonGulim', "Segoe UI", Verdana, Geneva, sans-serif;
+    }
+
+    .fish { position: fixed; top: 0px; left: 10px; width: 600px; height: auto; }
+    .sunflower { position: fixed; bottom: -20px; right: 10px; width: 300px; height: auto; }
+    .butterfly { position: fixed; bottom: 390px; right: 100px; width: 200px; height: auto; }
+    .dolphin { position: fixed; bottom: 10px; left: 80px; width: 350px; height: auto; }
+    .tropical { position: fixed; top: 50%; left: 60%; transform: translate(-50%, -50%); width: 300px; height: auto; cursor: pointer; }
+    .bubble { position: fixed; top: 0; left: 0; width: 50%; height: 100%; object-fit: cover; }
+
+    .overlay { position: fixed; inset: 0; display: none; place-items: center; z-index: 999; background: transparent; }
+    .overlay.open { display: grid; }
+
+    .modal { position: relative; max-width: min(820px, 90vw); max-height: min(80vh, 800px); text-align: center; color: #fff; z-index: 1000; overflow: visible; }
+    .modal img { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.55); cursor: pointer; }
+
+    .screen-label { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
+    .screen-bubble {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(to bottom, rgba(255,255,255,.9), rgba(235,245,255,.85));
+      border: 1px solid rgba(0,0,0,.18);
+      box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);
+      color: #0b1f3a;
+      text-shadow: 0 1px 0 rgba(255,255,255,.9);
+      font-size: 18px;
+      letter-spacing: .2px;
+      line-height: 1.2;
+      transform: translate(-12px, 200px);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .popup-text {
+      margin-top: 20px;
+      padding: 20px 22px;
+      background: rgba(0, 32, 64, 0.35);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.35);
+      font-size: 15px;
+      line-height: 1.7;
+      color: #eaffff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      text-align: left;
+      display: none;
+      max-height: 50vh;
+      overflow-y: auto;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: -18px;
+      right: -18px;
+      width: 48px;
+      height: 48px;
+      border: 1px solid #0e4aa6;
+      border-bottom-color: #062b62;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e9f7ff 0%, #c7e4ff 22%, #5fb0ff 60%, #2676ec 100%);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 48px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: inset 0 2px 8px rgba(255,255,255,.8), inset 0 -8px 12px rgba(0,0,0,.25), 0 10px 24px rgba(0,0,0,.45);
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      text-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 6px rgba(255,255,255,.7);
+      transition: transform .15s ease, box-shadow .2s ease;
+      z-index: 10;
+    }
+    .close-btn::before{ content: ""; position: absolute; top: 6px; left: 8px; width: 70%; height: 40%; background: linear-gradient(to bottom, rgba(255,255,255,.95), rgba(255,255,255,.25)); border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; pointer-events: none; }
+    .close-btn:hover { transform: scale(1.07); box-shadow: inset 0 2px 10px rgba(255,255,255,.9), inset 0 -8px 14px rgba(0,0,0,.28), 0 12px 28px rgba(0,0,0,.5); }
+    .close-btn:active { transform: scale(.95); }
+
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,80,180,0.8);
+      background: radial-gradient(circle at 30% 30%, #e9f7ff 0%, #b7d8ff 30%, #5fa8ff 70%, #1d6fe0 100%);
+      box-shadow: inset 0 2px 8px rgba(255,255,255,0.8),
+                  inset 0 -6px 10px rgba(0,0,0,0.3),
+                  0 8px 20px rgba(0,80,180,0.45);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 56px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4), 0 0 6px rgba(255,255,255,0.8);
+      cursor: pointer;
+      z-index: 9999;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+    .back-btn::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      width: 70%;
+      height: 40%;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,255,255,0.3));
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .back-btn:hover {
+      transform: scale(1.08);
+      box-shadow: inset 0 2px 10px rgba(255,255,255,0.9),
+                  inset 0 -6px 12px rgba(0,0,0,0.35),
+                  0 10px 24px rgba(0,80,200,0.6);
+    }
+    .back-btn:active { transform: scale(0.95); }
+
+    body.popup-open img.fish,
+    body.popup-open img.sunflower,
+    body.popup-open img.butterfly,
+    body.popup-open img.dolphin,
+    body.popup-open img.tropical,
+    body.popup-open img.bubble { display: none; }
+  </style>
+</head>
+<body>
+  <button class="back-btn" id="backBtn" aria-label="뒤로가기">←</button>
+
+  <img src="fish.gif" alt="fish" class="fish" />
+  <img src="sunflower.gif" alt="sunflower" class="sunflower" />
+  <img src="butterfly.gif" alt="butterfly" class="butterfly" />
+  <img src="dolphin.gif" alt="dolphin" class="dolphin" />
+  <img src="tropical.gif" alt="tropical" class="tropical" id="tropical" />
+  <img src="bubble.gif" alt="bubble" class="bubble" />
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="close-btn" id="closeBtn" aria-label="닫기">×</button>
+      <img src="imac.webp" alt="iMac" id="popupImage" />
+      <audio id="macSound" src="song.mp3" preload="auto"></audio>
+
+      <div class="screen-label" id="screenLabel">
+        <div class="screen-bubble" id="screenBubble">Welcome to Macintosh</div>
+      </div>
+
+      <div class="popup-text" id="popupText">
+        <p>컴퓨터를 켜면 자연스럽게 마주하게 되는 윈도우 배경화면. 익숙하면서도 묘하게 깔끔하고, 설명하기는 어렵지만 왠지 마음에 남는 그 느낌—사람들은 흔히 이 감성을 “윈도우 배경화면 감성”이라고 부른다. 이미지를 보여주기만 해도 대화가 자연스럽게 통할 정도로 직관적이다.</p> <p>이 감성을 표현하는 공식적인 디자인 용어가 존재하기는 한다. 바로 ‘Frutiger Aero’다. 프루티거 에어로는 2004년 말부터 2013년까지 유행했던 디자인 미학으로, 웹 2.0의 확산과 스마트폰 보급 초기의 시기를 관통한다. 이름처럼 프루티거 계열의 폰트와 윈도우 비스타의 Aero Glass UI 같은 반투명 효과, 유리 질감의 아이콘과 버튼, 물·구름·열대어 같은 자연 모티프가 반복적으로 쓰였다. 또한 화이트·블루·그린의 채도 높은 조합은 미래지향적이면서도 ‘인간적인 기술’을 강조하는 시각 언어를 만들어냈다.</p> <p>하지만 대부분의 사람들은 ‘Frutiger Aero’라는 이름을 알지 못하며, 굳이 알아야 할 필요도 없다. 어떻게 검색해야 할지, 어디서 찾아야 할지조차 막막하기 때문에, 사람들은 직관적으로 이해 가능한 “윈도우 배경화면 감성”이라는 표현을 선택하게 된다. 흥미로운 점은, 사람들이 꼭 디자인 개념 자체를 사랑하는 것은 아닐 수도 있다는 것이다. 어쩌면 많은 이들이 좋아하는 것은 윈도우를 켤 때마다 마주하게 되는 그 환경의 느낌—누구나 한 번쯤 경험해본, 묘하게 깔끔하고 편안한 분위기—그 자체일지도 모른다.</p> <p>결국 우리가 이 책에서 Frutiger Aero라는 용어를 조심스럽게 꺼내는 이유는, 그것이 현재 통용되는 표현 중 가장 가까운 개념이기 때문이다. 그러나 실제로 사람들이 공유하는 감각은 훨씬 더 직관적이다. “윈도우 배경화면 감성”이라는 단어만으로도 각자는 자신만의 윈도우 화면을 떠올리며 같은 정서를 공유한다. 이 짧은 표현 하나로도 즉각적으로 소통할 수 있다는 사실이야말로, 이 감성이 지금까지도 유효하게 살아 있다는 증거일 것이다.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const body = document.body;
+    const tropical = $('tropical');
+    const overlay = $('overlay');
+    const closeBtn = $('closeBtn');
+    const popupImage = $('popupImage');
+    const popupText = $('popupText');
+    const screenLabel = $('screenLabel');
+    const screenBubble = $('screenBubble');
+    const macSound = $('macSound');
+    const backBtn = $('backBtn');
+
+    const BG_DEFAULT = 'url("bg.png")';
+    const BG_ALT = 'url("bg2.png")';
+
+    const STATES = { HOME:'home', POPUP_IMG:'popupImage', POPUP_TEXT:'popupText' };
+    let currentIdx = 0;
+
+    function resetAudio(){ try{macSound.pause(); macSound.currentTime=0;}catch(_){} }
+
+    function render(view){
+      if(view===STATES.HOME){
+        body.style.backgroundImage=BG_DEFAULT;
+        body.classList.remove('popup-open');
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden','true');
+        popupImage.style.display='block';
+        popupText.style.display='none';
+        screenLabel.style.display='none';
+        resetAudio(); return;
+      }
+      body.style.backgroundImage=BG_ALT;
+      body.classList.add('popup-open');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+      if(view===STATES.POPUP_IMG){
+        popupImage.style.display='block'; popupText.style.display='none'; screenLabel.style.display='flex'; resetAudio();
+      }else{
+        popupImage.style.display='none'; popupText.style.display='block'; screenLabel.style.display='none';
+      }
+    }
+
+    function goto(view,mode='push'){
+      const baseIdx=(history.state&&Number.isInteger(history.state.idx))?history.state.idx:currentIdx;
+      if(mode==='push'){const nextIdx=baseIdx+1; try{history.pushState({view,idx:nextIdx},'');}catch(_){}
+        currentIdx=nextIdx;
+      }else{try{history.replaceState({view,idx:(view===STATES.HOME?0:baseIdx)},'');}catch(_){}
+        currentIdx=(view===STATES.HOME?0:baseIdx);}
+      render(view);
+    }
+
+    try{history.replaceState({view:STATES.HOME,idx:0},'');}catch(_){}
+    currentIdx=0; render(STATES.HOME);
+
+    if(tropical)tropical.addEventListener('click',()=>goto(STATES.POPUP_IMG,'push'));
+    if(closeBtn)closeBtn.addEventListener('click',()=>goto(STATES.HOME,'replace'));
+    if(overlay)overlay.addEventListener('click',(e)=>{if(e.target===overlay)goto(STATES.HOME,'replace');});
+    window.addEventListener('keydown',(e)=>{if(e.key==='Escape')goto(STATES.HOME,'replace');});
+    if(popupImage)popupImage.addEventListener('click',()=>goto(STATES.POPUP_TEXT,'push'));
+    if(popupText)popupText.addEventListener('click',()=>goto(STATES.POPUP_IMG,'push'));
+    if(screenBubble)screenBubble.addEventListener('click',(e)=>{e.stopPropagation(); try{macSound.currentTime=0; macSound.play();}catch(_){}});
+
+    // ✅ 외부 페이지로 복귀 (referrer 기반)
+    function goBackToReferrer(){
+      const before=location.href;
+      const ref=document.referrer;
+      let navigated=false;
+      window.addEventListener('pagehide',()=>{navigated=true;},{once:true});
+      try{history.back();}catch(_){}
+      setTimeout(()=>{
+        if(navigated)return;
+        if(ref && ref!==before){ location.href=ref; }
+        else{ window.close(); } // referrer 없으면 탭 닫기
+      },400);
+    }
+
+    // ✅ 상단 뒤로가기 버튼
+    if(backBtn)backBtn.addEventListener('click',()=>{
+      if(currentIdx>0){ try{history.back();}catch(_){return;} return; }
+      if(window.history.length<=1){ goBackToReferrer(); }
+      else{ goBackToReferrer(); }
+    });
+
+    // 브라우저 뒤/앞 이동 시 내부 상태 복원
+    window.addEventListener('popstate',(e)=>{
+      const view=e.state?.view||STATES.HOME;
+      currentIdx=Number.isInteger(e.state?.idx)?e.state.idx:0;
+      render(view);
+    });
+  </script>
+</body>
+</html>
